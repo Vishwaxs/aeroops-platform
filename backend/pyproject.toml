@@ -1,0 +1,18 @@
+[project]
+name = "aeroops-backend"
+version = "1.0.0"
+description = "AeroOps Platform — FastAPI flight-operations & booking API."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = [".venv", "*.db"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "N", "UP", "SIM"]
+ignore = ["E501", "B008"]   # B008: FastAPI Depends() in defaults is idiomatic
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]

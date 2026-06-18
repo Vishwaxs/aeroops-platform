@@ -1,0 +1,67 @@
+# Full local stack: Postgres + Redis + FastAPI API + React (nginx) + Prometheus.
+#   docker compose up --build
+#   API:        http://localhost:8000  (docs at /docs)
+#   Web:        http://localhost:8080
+#   Prometheus: http://localhost:9090
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aeroops
+      POSTGRES_PASSWORD: aeroops
+      POSTGRES_DB: aeroops
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aeroops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://aeroops:aeroops@db:5432/aeroops
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      AUTO_CREATE_TABLES: "true"
+      SEED_ON_STARTUP: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+    ports:
+      - "9090:9090"
+
+volumes:
+  pgdata:
