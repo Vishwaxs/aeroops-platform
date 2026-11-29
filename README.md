@@ -15,6 +15,30 @@ Actions** CI/CD pipeline.
 
 ---
 
+## Live Demo
+
+| Component | URL |
+|---|---|
+| **Web console** | [aeroops-vishwaxs.vercel.app](https://aeroops-vishwaxs.vercel.app) |
+| **API health** | [Backend /health](https://aeroops-api.onrender.com/health) |
+| **API docs** | [Swagger UI](https://aeroops-api.onrender.com/docs) |
+
+**Demo login credentials:**
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@aeroops.dev` | `admin12345` | admin |
+| `ops@aeroops.dev` | `ops12345` | ops |
+| `viewer@aeroops.dev` | `viewer12345` | viewer |
+
+> **Note:** The backend runs on Render's free tier, which sleeps after 15 minutes of
+> inactivity. The first request after sleep takes ~30–60 seconds while the service
+> cold-starts. The SQLite database resets on each restart — this is intentional: the app
+> re-seeds demo data automatically (`SEED_ON_STARTUP=true`), so the demo is always in a
+> clean, working state.
+
+---
+
 ## Table of Contents
 - [Architecture](#architecture)
 - [Feature Highlights](#feature-highlights)
@@ -255,6 +279,11 @@ cp terraform.tfvars.example terraform.tfvars   # fill in vpc_id, subnets, image
 export TF_VAR_db_password=...                   # never commit secrets
 terraform init && terraform plan
 ```
+> **Disclosure:** The Terraform configuration is validated in CI on every push (`terraform init
+> -backend=false` + `terraform validate`) but has **not** been applied to a real AWS account.
+> It serves as a production-ready IaC blueprint; the live demo runs on Render (free tier) +
+> Vercel instead.
+>
 > Production note: source `DATABASE_URL`/`JWT_SECRET` from AWS Secrets Manager / SSM and inject via
 > the task definition's `secrets` block (the skeleton inlines them only to stay self-contained).
 

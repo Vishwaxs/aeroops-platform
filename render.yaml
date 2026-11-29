@@ -1,0 +1,28 @@
+# Render.com Blueprint — AeroOps Platform backend
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: aeroops-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: oregon
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:///./aeroops.db
+      - key: SEED_ON_STARTUP
+        value: "true"
+      - key: AUTO_CREATE_TABLES
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://aeroops-vishwaxs.vercel.app,http://localhost:5173
+      - key: LOG_JSON
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
